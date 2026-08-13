@@ -1,25 +1,376 @@
-# Pepkio Ligation Insert Ratio Calculator
+# Ligation Insert Ratio Calculator
 
-Python client and CLI for the Pepkio `ligation-insert-ratio-calculator` REST API.
+A scientific Python library, command-line tool, and web application for calculating insert-to-vector DNA molar ratios, required insert mass, master mix component volumes, and pipetting overage for molecular cloning protocols.
 
-Batch ligation calculator with vector:insert molar ratios, per-reaction pipetting volumes, pooled master mix recipes, and kit-matched incubation guidance.
+# Overview
 
-## Quick Start
+In molecular biology, recombinant DNA technology, and genetic engineering, plasmid vector ligation is a fundamental enzymatic step performed by T4 DNA ligase. Achieving successful transformation and high cloning efficiency requires optimizing the molar ratio between purified insert DNA fragments and linearized plasmid vector backbones.
 
-```python
-from pepkio_ligation_insert_ratio_calculator import PepkioClient
+Incorrect DNA molar ratios are a primary cause of failed molecular cloning experiments. Excess plasmid vector relative to insert leads to high background transformation from unligated or recircularized vector backbones. Conversely, excessive insert DNA leads to concatemeric multi-insert ligations, chimeric plasmid constructs, or inhibition of T4 DNA ligase activity due to high DNA end concentrations.
 
-client = PepkioClient(api_key="your_api_key")
-manifest = client.get_manifest()
+Calculating optimal DNA ligation stoichiometry requires converting linear length differences between vector and insert (measured in base pairs or kilobases) into relative molar quantities, converting mass concentrations (ng/µL) to picomoles or nanograms, balancing total DNA input within enzymatic reaction volume limits (typically 10 µL or 20 µL), and adjusting T4 DNA ligase 10X buffer and enzyme fractions while accounting for pipetting dead volumes.
 
-input_data = client.get_example_input("sticky_3to1_batch")
-result = client.run(input_data)
-print(result.result)
-```
+The **Pepkio Ligation Insert Ratio Calculator** automates vector-insert stoichiometry, multi-insert batch calculations, master mix recipe generation, and pipetting overage accounting for sticky-end and blunt-end DNA ligations. Researchers can use the programmatic Python package (`pepkio-ligation-insert-ratio-calculator`), command-line interface (CLI), or hosted [Pepkio Ligation Insert Ratio Calculator](https://www.pepkio.com/tools/ligation-insert-ratio-calculator) web application to streamline cloning protocol preparation.
 
-## CLI Usage
+Common search terms and alternative terminology for this tool include ligation insert ratio calculator, DNA ligation molar ratio calculator, insert to vector ratio calculator, T4 DNA ligase reaction calculator, plasmid ligation calculator, insert mass calculator, molecular cloning stoichiometry calculator, sticky end ligation calculator, blunt end ligation calculator, Gibson assembly insert calculator, vector insert mass ratio, DNA concentration unit converter, and ligation master mix calculator.
+
+# Features
+
+- **Flexible Calculation Modes**: Supports fixed vector mass calculation, insert-limited mode (calculating maximum vector mass based on available insert yield), and multi-insert batch processing.
+- **Sticky vs. Blunt End Presets**: Recommends optimal molar ratios tailored to cohesive (sticky) ends ($3:1$ to $5:1$) and blunt ends ($5:1$ to $10:1$).
+- **Master Mix & Buffer Fraction Recipe Generation**: Automatically computes required volumes for vector DNA, insert DNA, 10X T4 DNA ligase buffer (10% reaction volume), T4 DNA ligase enzyme, and nuclease-free water.
+- **Pipetting Loss & Overage Volume Accounting**: Supports configurable overage modes (e.g., $+10\%$ volume overage or $+1$ extra reaction equivalent) to compensate for viscous glycerol storage buffers and liquid retention on pipette tips.
+- **Multi-Insert & Batch Cloning Support**: Computes simultaneous stoichiometry for multi-fragment constructs, dual-insert ligations, and high-throughput cloning plates.
+- **Unit Conversions & Base-Pair Scaling**: Seamlessly converts DNA length units (base pairs `bp` and kilobases `kb`), concentration units (`ng/µL`, `µg/mL`), and mass units (`ng`, `pg`).
+- **Reaction Constraint Checking & Warnings**: Automatically flags potential experimental errors, including reaction volume overfill, suboptimal molar ratios ($<1:1$ or $>10:1$), glycerol concentration thresholds ($>5\% \text{ v/v}$), and low DNA input masses.
+- **Programmatic Python API & CLI**: Provides synchronous Python bindings (`PepkioClient`) and a CLI executable (`pepkio-ligation-insert-ratio-calculator`) for pipeline automation and Jupyter notebook workflows.
+- **Reproducible Permalinks**: Generates unique run identifiers and shareable permalinks to document exact ligation parameters in electronic lab notebooks (ELNs).
+
+# Common Use Cases
+
+- **Standard Restriction-Ligation Subcloning**: Calculate the exact nanograms and microliters of a PCR-amplified insert needed to ligate into $50\text{ ng}$ of a linearized plasmid vector (e.g., pUC19, pET-28a(+), pcDNA3.1) using a $3:1$ insert-to-vector molar ratio.
+- **Blunt-End DNA Ligation Optimization**: Adjust insert-to-vector molar ratios to $5:1$ or $10:1$ for blunt-ended restriction fragments (e.g., EcoRV, SmaI, PvuII digestions) or proofreading PCR amplicons generated by Phusion, Q5, or Vent DNA polymerases.
+- **Insert-Limited Ligation Reaction Setup**: Calculate the maximum allowable vector mass when working with scarce or low-yield PCR amplicons, gel-extracted DNA fragments, or synthetic gene blocks.
+- **Multi-Fragment & Dual-Insert Assembly**: Balance molar stoichiometry across two or more insert fragments simultaneously (e.g., promoter + coding sequence into vector backbone) to prevent unequal insert representation.
+- **High-Throughput Cloning Master Mix Planning**: Generate 96-well master mix recipes with integrated dead-volume overage for automated liquid handling platforms and multi-plate transformation workflows.
+- **Dilute Sample Volume Scaling**: Determine whether low-concentration insert DNA samples ($<10\text{ ng/µL}$) will exceed reaction volume constraints ($10\text{ µL}$ or $20\text{ µL}$) before setting up benchtop incubations.
+
+# Why This Tool Exists
+
+Manual DNA ligation calculations using paper notes, basic calculators, or static spreadsheets (such as Excel or Google Sheets) are frequent sources of human error in molecular biology laboratories.
+
+Spreadsheets often fail to enforce consistent unit conversions when handling mixed units (such as vector length in kilobases `kb` and insert length in base pairs `bp`). Manual formulas frequently omit master mix overage calculations, leading to liquid shortfalls during multi-well pipetting due to the viscosity of T4 DNA ligase in 50% glycerol storage buffers.
+
+Generic online calculators typically restrict input to a single vector-insert pair, lack batch calculation support, do not compute complete master mix recipes with water volume balancing, and offer no programmatic API for automation or persistent URLs for electronic lab notebook audit trails.
+
+The **Pepkio Ligation Insert Ratio Calculator** solves these limitations by combining a robust stoichiometric engine with unit conversion validation, master mix overage accounting, reaction volume limits, programmatic Python access, and persistent permalinks.
+
+# Installation
+
+Install the Python package from PyPI using `pip`:
 
 ```bash
-pepkio-ligation-insert-ratio-calculator manifest
+pip install pepkio-ligation-insert-ratio-calculator
+```
+
+Or using `uv`:
+
+```bash
+uv add pepkio-ligation-insert-ratio-calculator
+```
+
+The official package distribution is indexed on [PyPI](https://pypi.org/project/pepkio-ligation-insert-ratio-calculator/).
+
+# Quick Start
+
+### Python API Usage
+
+Set your API key as an environment variable:
+
+```bash
+export PEPKIO_API_KEY="your_pepkio_api_key"
+```
+
+Run a ligation stoichiometry calculation in Python using `PepkioClient`:
+
+```python
+import os
+from pepkio_ligation_insert_ratio_calculator import PepkioClient
+
+# Retrieve API key from environment variable
+api_key = os.getenv("PEPKIO_API_KEY")
+
+with PepkioClient(api_key=api_key) as client:
+    # Define 3:1 sticky-end ligation parameters for a 5.0 kb vector and 1.2 kb insert
+    ligation_input = {
+        "ligation_type": "sticky_end",
+        "calc_mode": "fixed_vector_mass",
+        "vector_size": 5000,
+        "vector_size_unit": "bp",
+        "vector_concentration": 50,
+        "vector_conc_unit": "ng_uL",
+        "vector_mass": 50,
+        "vector_mass_unit": "ng",
+        "reaction_volume_ul": 20,
+        "ligase_volume_ul": 1,
+        "buffer_fraction": 0.1,  # 10X T4 DNA Ligase Buffer (10% of total volume)
+        "overage_mode": "percent_10",
+        "inserts": [
+            {
+                "id": "ins1",
+                "name": "GFP_Amplicon",
+                "size": 1200,
+                "size_unit": "bp",
+                "concentration": 25,
+                "conc_unit": "ng_uL",
+                "molar_ratio": 3
+            }
+        ]
+    }
+
+    # Execute tool run
+    result = client.run(ligation_input)
+
+    print(f"Run ID: {result.run_id}")
+    print(f"Status: {result.status}")
+    print(f"Permalink: {result.permalink}")
+
+    # Inspect calculated insert masses and volumes
+    if result.result:
+        for row in result.result.get("rows", []):
+            print(f"\nInsert: {row['name']}")
+            print(f"  Required Mass: {row['insert_mass_ng']} ng")
+            print(f"  Insert Volume: {row['insert_volume_ul']} µL")
+            print(f"  Water Volume: {row['water_volume_ul']} µL")
+
+        master_mix = result.result.get("master_mix", {})
+        print("\nMaster Mix Components:")
+        print(f"  Vector Volume: {master_mix.get('vector_vol_ul')} µL")
+        print(f"  10X Buffer Volume: {master_mix.get('buffer_vol_ul')} µL")
+        print(f"  T4 DNA Ligase Volume: {master_mix.get('ligase_vol_ul')} µL")
+```
+
+### Command-Line Interface (CLI) Usage
+
+Inspect tool manifest and available examples:
+
+```bash
+pepkio-ligation-insert-ratio-calculator manifest --examples
+```
+
+Run a predefined manifest example:
+
+```bash
 pepkio-ligation-insert-ratio-calculator run --example sticky_3to1_batch
 ```
+
+Run a custom ligation calculation using JSON input:
+
+```bash
+pepkio-ligation-insert-ratio-calculator run --input-json '{
+  "ligation_type": "sticky_end",
+  "calc_mode": "fixed_vector_mass",
+  "vector_size": 4000,
+  "vector_size_unit": "bp",
+  "vector_concentration": 50,
+  "vector_conc_unit": "ng_uL",
+  "vector_mass": 50,
+  "vector_mass_unit": "ng",
+  "reaction_volume_ul": 20,
+  "ligase_volume_ul": 1,
+  "buffer_fraction": 0.1,
+  "overage_mode": "percent_10",
+  "inserts": [
+    {
+      "id": "ins1",
+      "name": "Promoter_Insert",
+      "size": 1000,
+      "size_unit": "bp",
+      "concentration": 20,
+      "conc_unit": "ng_uL",
+      "molar_ratio": 3
+    }
+  ]
+}'
+```
+
+Source code and issue tracking are hosted on [GitHub](https://github.com/pepkio/pepkio-ligation-insert-ratio-calculator).
+
+# Example Output
+
+The tool returns a structured JSON object containing calculation status, row-by-row insert requirements, reaction volumes, master mix component distributions, and validation flags:
+
+```json
+{
+  "run_id": "run_8f9e0d1c2b",
+  "status": "completed",
+  "result": {
+    "ligation_type": "sticky_end",
+    "calc_mode": "fixed_vector_mass",
+    "vector_bp": 5000,
+    "vector_mass_ng": 50,
+    "reaction_volume_ul": 20,
+    "rows": [
+      {
+        "id": "ins1",
+        "name": "GFP_Amplicon",
+        "size_bp": 1200,
+        "molar_ratio": 3,
+        "insert_mass_ng": 36.0,
+        "insert_volume_ul": 1.44,
+        "water_volume_ul": 15.56
+      }
+    ],
+    "master_mix": {
+      "vector_vol_ul": 1.0,
+      "buffer_vol_ul": 2.0,
+      "ligase_vol_ul": 1.0,
+      "total_master_mix_vol_ul": 4.0
+    },
+    "global_warnings": [],
+    "has_blocking_errors": false
+  },
+  "error": null,
+  "result_url": "https://tools.pepkio.com/api/tools/v1/runs/run_8f9e0d1c2b",
+  "permalink": "https://tools.pepkio.com/r/run_8f9e0d1c2b"
+}
+```
+
+# Scientific Background
+
+### Molecular Stoichiometry in DNA Ligation
+
+T4 DNA ligase (EC 6.5.1.1) catalyzes the synthesis of phosphodiester bonds between adjacent 5'-phosphate and 3'-hydroxyl termini in double-stranded DNA. In molecular cloning, ligation reactions contain two competing kinetic processes:
+
+1. **Intermolecular Ligation**: Joining an insert DNA fragment to a linearized vector backbone to form a functional circular plasmid.
+2. **Intramolecular Ligation**: Recircularization of the vector backbone without an insert, or self-ligation of the insert fragment into non-functional circular monomers or concatemers.
+
+The probability of intermolecular joining relative to intramolecular circularization depends on the relative molar concentration of DNA ends.
+
+### Derivation of the Insert Mass Formula
+
+The molar mass of double-stranded DNA ($M_{\text{dsDNA}}$) is directly proportional to its sequence length in base pairs. Assuming an average molecular weight of $660 \text{ g/mol}$ per base pair ($650\text{--}660 \text{ Da/bp}$), the molar amount ($n$) of a double-stranded DNA fragment is defined by:
+
+$$n = \frac{\text{Mass (g)}}{\text{Length (bp)} \times 660 \text{ g/mol/bp}}$$
+
+To achieve a desired molar ratio ($R = n_{\text{insert}} / n_{\text{vector}}$) between insert and vector:
+
+$$R = \frac{\frac{\text{Mass}_{\text{insert}}}{\text{Length}_{\text{insert}} \times 660}}{\frac{\text{Mass}_{\text{vector}}}{\text{Length}_{\text{vector}} \times 660}}$$
+
+Canceling the constant base-pair molecular weight factor ($660 \text{ g/mol/bp}$) yields the fundamental ligation stoichiometry equation:
+
+$$\text{Mass}_{\text{insert}} = \text{Mass}_{\text{vector}} \times \left( \frac{\text{Length}_{\text{insert}}}{\text{Length}_{\text{vector}}} \right) \times R$$
+
+Where:
+- $\text{Mass}_{\text{insert}}$ is the required mass of insert DNA (ng).
+- $\text{Mass}_{\text{vector}}$ is the mass of linearized vector backbone (ng).
+- $\text{Length}_{\text{insert}}$ is the length of the insert DNA (bp).
+- $\text{Length}_{\text{vector}}$ is the length of the vector backbone (bp).
+- $R$ is the target insert-to-vector molar ratio (e.g., $3:1$, $5:1$, or $10:1$).
+
+### Cohesive (Sticky) vs. Blunt End Ligation Kinetics
+
+- **Cohesive (Sticky) Ends**: Complementary single-stranded terminal overhangs (e.g., 4-bp overhangs generated by EcoRI, BamHI, or HindIII) transiently base-pair (anneal) via hydrogen bonding at room temperature ($20\text{--}25^\circ\text{C}$) or $16^\circ\text{C}$. This transient annealing stabilizes the DNA ends, lowering the activation energy for T4 DNA ligase. Consequently, sticky-end ligations proceed efficiently at lower molar ratios ($3:1$ to $5:1$).
+- **Blunt Ends**: Non-overhanging double-stranded ends (e.g., EcoRV, SmaI, or Pfu/Phusion PCR amplicons) lack hydrogen-bonding overhang stabilization. End alignment depends entirely on random molecular collisions. To drive intermolecular collision kinetics toward insert incorporation, higher molar ratios ($5:1$ to $10:1$) and higher enzyme units are required. Macromolecular crowding agents, such as Polyethylene Glycol 8000 (PEG-8000, 5--10% w/v), are frequently added to enhance collision rates.
+
+### Buffer Components and Enzyme Inhibitory Thresholds
+
+1. **ATP Requirements**: T4 DNA ligase requires adenosine triphosphate (ATP) as a cofactor. 10X T4 DNA Ligase Buffer contains $10\text{ mM}$ ATP, $300\text{ mM}$ Tris-HCl (pH 7.8), $100\text{ mM}$ $\text{MgCl}_2$, and $100\text{ mM}$ dithiothreitol (DTT). ATP undergoes hydrolysis upon repeated freeze-thaw cycles, leading to ligation failure.
+2. **Glycerol Toxicity Limit**: Commercial T4 DNA ligase is supplied in $50\%$ (v/v) glycerol storage buffer. Glycerol concentrations exceeding $5\%$ (v/v) in the final reaction volume inhibit enzyme activity and promote star activity in restriction enzymes during one-pot restriction-ligation workflows.
+
+# Frequently Asked Questions
+
+### What is the recommended insert-to-vector molar ratio for sticky-end ligation?
+A $3:1$ insert-to-vector molar ratio is standard for cohesive (sticky-end) ligations. For small inserts ($<500\text{ bp}$) or low-efficiency overhangs, increasing the ratio to $5:1$ improves insertion efficiency.
+
+### What is the recommended insert-to-vector ratio for blunt-end ligation?
+Blunt-end ligations lack annealing stabilization and require higher insert end concentrations. A molar ratio of $5:1$ to $10:1$ is recommended, combined with overnight incubation at $16^\circ\text{C}$ or room temperature incubation with PEG-8000 crowding buffer.
+
+### How do I calculate insert mass from vector mass and DNA lengths?
+Multiply vector mass (ng) by the ratio of insert length (bp) to vector length (bp), then multiply by the desired molar ratio:
+$$\text{Insert Mass (ng)} = \text{Vector Mass (ng)} \times \left(\frac{\text{Insert Length}}{\text{Vector Length}}\right) \times \text{Molar Ratio}$$
+
+### How much vector DNA should I use in a 20 µL ligation reaction?
+A typical ligation reaction uses $20\text{--}100\text{ ng}$ of linearized vector backbone. Using $50\text{ ng}$ of vector provides sufficient recombinant molecules for high transformation efficiency while keeping DNA concentration within optimal enzymatic ranges.
+
+### What is the formula $C_1 V_1 = C_2 V_2$ and how is it used in ligation?
+$C_1 V_1 = C_2 V_2$ represents the dilution law, where $C_1$ is stock DNA concentration (ng/µL), $V_1$ is required volume (µL), $C_2$ is target concentration in the reaction, and $V_2$ is total reaction volume. The calculator uses stock concentration ($C_1$) and required insert mass ($M$) to compute pipetting volume ($V_1 = M / C_1$).
+
+### Why is 10X T4 DNA Ligase Buffer added at 1/10th of the final reaction volume?
+10X buffer is formulated at $10\times$ working concentration. Adding $2\text{ µL}$ of 10X buffer to a $20\text{ µL}$ total reaction dilutes the buffer components (ATP, $\text{MgCl}_2$, DTT, Tris-HCl) to $1\times$ optimal working concentration ($1\text{ mM}$ ATP, $10\text{ mM}$ $\text{MgCl}_2$).
+
+### Why should I add dead-volume or overage when preparing a ligation master mix?
+Viscous reagents (such as T4 DNA ligase in $50\%$ glycerol) stick to pipette tips, causing liquid loss during transfers. Adding $+10\%$ overage or $+1$ reaction equivalent ensures adequate master mix volume across multi-sample preparations.
+
+### What causes high background transformation of colonies without insert?
+High background is caused by uncut circular vector, incomplete restriction digest, or self-ligation of linearized vector backbones. Phosphatase treatment (e.g., Alkaline Phosphatase, CIP, rSAP) of the linearized vector removes 5'-phosphate groups, preventing vector self-reclosure.
+
+### How does vector dephosphorylation affect insert requirements?
+Dephosphorylated vectors cannot self-ligate. Because vector background is suppressed, higher insert-to-vector molar ratios ($5:1$) can be used safely without increasing vector self-ligation background.
+
+### How do I convert DNA length from kilobases (kb) to base pairs (bp)?
+Multiply length in kilobases by 1,000. For example, $4.5\text{ kb} = 4,500\text{ bp}$. The calculator performs this conversion automatically when selecting units.
+
+### How do I calculate molar concentration (nM) from mass concentration (ng/µL)?
+Use the formula:
+$$\text{Concentration (nM)} = \frac{\text{Concentration (ng/µL)} \times 1,000,000}{\text{Length (bp)} \times 660 \text{ g/mol/bp}}$$
+
+### Can I ligate two different inserts into one vector simultaneously (three-way ligation)?
+Yes. In dual-insert (three-way) ligations, calculate each insert relative to the vector using a $3:1$ or $5:1$ molar ratio for each insert fragment (Vector : Insert 1 : Insert 2 = 1 : 3 : 3).
+
+### What is insert-limited calculation mode?
+Insert-limited mode is used when insert DNA supply is scarce. Instead of specifying fixed vector mass, you input available insert mass, and the calculator computes the maximum vector mass permitted to maintain the target molar ratio.
+
+### What is the maximum recommended glycerol concentration in a ligation reaction?
+Glycerol concentration should remain below $5\%$ (v/v) of total reaction volume. Since commercial T4 DNA ligase is stored in $50\%$ glycerol, $1\text{ µL}$ of enzyme in a $10\text{ µL}$ reaction yields $5\%$ glycerol—the maximum threshold before enzyme inhibition occurs.
+
+### What is the optimal incubation temperature and time for T4 DNA ligase?
+Sticky-end ligations can be incubated at $20\text{--}25^\circ\text{C}$ for $10\text{--}30\text{ minutes}$ or $16^\circ\text{C}$ overnight. Blunt-end ligations require longer incubations ($2\text{--}16\text{ hours}$ at $16^\circ\text{C}$).
+
+### What is the function of PEG-8000 in ligation buffers?
+Polyethylene Glycol 8000 acts as a macromolecular crowding agent. By occupying solvent volume, PEG increases effective DNA concentration, accelerating blunt-end intermolecular joining.
+
+### Why do repeated freeze-thaw cycles reduce ligation buffer activity?
+ATP in 10X T4 DNA ligase buffer degrades upon repeated freeze-thaw cycles. Aliquoting 10X buffer into single-use volumes prevents ATP hydrolysis and maintains enzyme activity.
+
+### How does DNA concentration impact ligation volume calculations?
+If insert DNA concentration is too low (e.g., $<5\text{ ng/µL}$), the calculated insert volume may exceed the available reaction volume limit ($20\text{ µL}$). In such cases, concentrate the DNA using ethanol precipitation or spin columns before setting up the reaction.
+
+# Web Application
+
+The hosted [Pepkio Ligation Insert Ratio Calculator](https://www.pepkio.com/tools/ligation-insert-ratio-calculator) web application provides an interactive graphical interface for bench scientists and computational biologists.
+
+"The web version provides an interactive interface, shareable links, protocol generation, printable worksheets, and visualization tools."
+
+Key capabilities available on the web application include:
+
+- **Interactive Ratio Sliders**: Real-time parameter adjusting for instant feedback on required insert mass and volume distributions.
+- **Printable Bench Worksheets**: Export clean PDF and CSV reaction tables formatted for direct use at the laboratory bench.
+- **Visual Volume Distribution Breakdown**: Graphical previews of reaction component proportions (vector, insert, buffer, ligase, water).
+- **Shareable Protocol Permalinks**: Persistent URLs to record exact reaction formulations in Electronic Lab Notebooks (ELNs).
+- **Master Mix Calculator with Overage**: Dynamic multi-tube setup tables incorporating user-defined pipetting dead volumes.
+
+# Related Resources
+
+- **GitHub Repository**: [pepkio-ligation-insert-ratio-calculator](https://github.com/pepkio/pepkio-ligation-insert-ratio-calculator)
+- **PyPI Package**: [pepkio-ligation-insert-ratio-calculator](https://pypi.org/project/pepkio-ligation-insert-ratio-calculator/)
+- **Web Application**: [Pepkio Ligation Insert Ratio Calculator](https://www.pepkio.com/tools/ligation-insert-ratio-calculator)
+
+# About Pepkio
+
+Pepkio (https://www.pepkio.com/) develops software tools and bioinformatics solutions for life science researchers, including laboratory calculators and analysis services (https://www.pepkio.com/cro).
+
+Pepkio provides quantitative tools and bioinformatics workflows across several domains:
+
+- RNA-seq analysis
+- Single-cell RNA-seq analysis
+- Spatial transcriptomics analysis
+- Functional enrichment analysis
+- Custom bioinformatics workflows
+
+Learn more about Pepkio tools and services on the [Pepkio Website](https://www.pepkio.com/).
+
+# Citation
+
+If you use the Pepkio Ligation Insert Ratio Calculator package or web tool in published research, please cite the software as follows:
+
+```bibtex
+@software{pepkio_ligation_calculator_2026,
+  author       = {{Pepkio Development Team}},
+  title        = {Pepkio Ligation Insert Ratio Calculator: Quantitative DNA Molar Ratio and Master Mix Planning Tool},
+  year         = {2026},
+  publisher    = {Pepkio},
+  url          = {https://www.pepkio.com/tools/ligation-insert-ratio-calculator}
+}
+```
+
+Text citation format:
+Pepkio Development Team. (2026). *Pepkio Ligation Insert Ratio Calculator: Quantitative DNA Molar Ratio and Master Mix Planning Tool*. Pepkio.
+
+# License
+
+This project is licensed under the MIT License. See the `LICENSE` file in the repository for details.
+
+# Keywords
+
+ligation insert ratio calculator, DNA ligation molar ratio calculator, insert to vector ratio calculator, T4 DNA ligase reaction calculator, plasmid ligation calculator, insert mass calculator, molecular cloning stoichiometry calculator, sticky end ligation calculator, blunt end ligation calculator, Gibson assembly insert mass calculator, vector insert mass ratio, DNA concentration unit converter, ligation master mix calculator, molar ratio cloning, T4 DNA ligase buffer calculation, 10X ligase buffer volume, reaction volume calculator, plasmid backbone vector ratio, recombinant DNA cloning calculator, insert volume calculator, vector mass calculator, insert limited ligation, sticky end cloning, blunt end cloning, restriction ligation subcloning, DNA ligation reaction setup, pipetting overage master mix, glycerol concentration threshold ligation, DNA base pair to molar ratio, picomole DNA calculator, plasmid transformation efficiency, dephosphorylated vector ligation ratio, multi insert ligation calculator, three way ligation molar ratio, PCR amplicon insert ligation, gel extraction DNA ligation ratio, molecular biology laboratory calculator, bioinformatic cloning tool, DNA molarity converter, ng to pmol DNA conversion formula, ligation reaction troubleshooting, vector self ligation background, CIP dephosphorylation ligation, rSAP vector treatment, T4 ligase ATP degradation, molecular cloning protocol generator, electronic lab notebook ligation protocol, Python ligation calculator package, CLI ligation tool, Pepkio bioinformatics tools
