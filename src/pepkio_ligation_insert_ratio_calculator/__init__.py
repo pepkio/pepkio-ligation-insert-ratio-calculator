@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Python client for Pepkio ligation-insert-ratio-calculator tool."""
 
 from .client import PepkioClient
